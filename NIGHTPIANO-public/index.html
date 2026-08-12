@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NIGHTPIANO – Goth Supreme Piano</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  background:#000;
+  overflow:hidden;
+  font-family:Arial, sans-serif;
+}
+#app{
+  position:relative;
+  width:100vw;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#000;
+}
+#uiWrapper{
+  position:relative;
+  width:100%;
+  max-width:1200px;
+  aspect-ratio:16/9;
+  background:#000;
+  overflow:hidden;
+}
+#uiImage{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+}
+.overlay{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.hit{
+  position:absolute;
+  cursor:pointer;
+  pointer-events:auto;
+}
+
+/* REC button hit-zone */
+#recBtn{
+  right:5%;
+  bottom:8%;
+  width:8%;
+  height:10%;
+}
+
+/* Glow pulse when recording */
+.rec-glow{
+  animation:recPulse 1s infinite;
+}
+@keyframes recPulse{
+  0%{ box-shadow:0 0 5px red; }
+  50%{ box-shadow:0 0 25px red; }
+  100%{ box-shadow:0 0 5px red; }
+}
+
+/* Loop zone */
+#loopZone{
+  left:6%;
+  bottom:10%;
+  width:12%;
+  height:10%;
+}
+
+#status{
+  position:absolute;
+  bottom:3%;
+  left:50%;
+  transform:translateX(-50%);
+  color:#ccc;
+  font-size:0.8rem;
+  background:rgba(0,0,0,0.6);
+  padding:4px 10px;
+  border-radius:4px;
+}
+.pedal-indicator{
+  position:absolute;
+  bottom:5%;
+  font-size:0.8rem;
+  color:#aaa;
+  padding:2px 6px;
+  border-radius:4px;
+  background:rgba(0,0,0,0.6);
+}
+#pedalA{ left:40%; }
+#pedalZ{ left:48%; }
+#pedalS{ left:56%; }
+.pedal-on{
+  color:#fff;
+  box-shadow:0 0 10px rgba(255,255,255,0.7);
+}
+
+/* Preset selector – shifted 5% toward right, half size */
+#presetSelect{
+  position:absolute;
+  left:10%;
+  bottom:15%;
+  background:rgba(0,0,0,0.7);
+  color:#fff;
+  border:1px solid #444;
+  padding:2px 4px;
+  border-radius:4px;
+  font-size:0.7rem;
+  pointer-events:auto;
+}
+
+/* Tone controls (Bass + Twang) above User Manual, slightly longer than button */
+#toneControls{
+  position:absolute;
+  right:5%;
+  bottom:30%;
+  width:12%;
+  pointer-events:auto;
+}
+.toneRow{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  margin-bottom:3px;
+}
+.toneRow span{
+  color:#ccc;
+  font-size:0.7rem;
+  margin-right:4px;
+}
+.toneRow input[type="range"]{
+  width:100%;
+  -webkit-appearance:none;
+  background:rgba(0,0,0,0.8);
+  height:4px;
+  border-radius:4px;
+  border:1px solid #555;
+}
+.toneRow input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 6px rgba(255,255,255,0.8);
+}
+.toneRow input[type="range"]::-moz-range-thumb{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 6px rgba(255,255,255,0.8);
+}
+
+/* User Manual button above REC */
+#manualBtn{
+  position:absolute;
+  right:5%;
+  bottom:20%;
+  background:rgba(0,0,0,0.8);
+  color:#fff;
+  border:1px solid #555;
+  padding:3px 8px;
+  border-radius:4px;
+  font-size:0.7rem;
+  cursor:pointer;
+  pointer-events:auto;
+}
+
+/* User Manual panel */
+#manualPanel{
+  position:absolute;
+  right:5%;
+  bottom:32%;
+  width:40%;
+  max-height:50%;
+  background:rgba(0,0,0,0.9);
+  color:#fff;
+  border:1px solid #555;
+  border-radius:6px;
+  padding:8px 10px;
+  font-size:0.7rem;
+  overflow-y:auto;
+  display:none;
+  white-space:pre-wrap;
+}
+
+/* BASIC EQ PANEL (top-right) */
+#eqPanel{
+  position:absolute;
+  right:5%;
+  top:5%;
+  width:12%;
+  background:rgba(0,0,0,0.8);
+  border:1px solid #555;
+  border-radius:6px;
+  padding:6px 8px;
+  pointer-events:auto;
+}
+#eqPanel h4{
+  margin:0 0 4px 0;
+  font-size:0.7rem;
+  color:#ddd;
+  text-align:center;
+}
+.eqRow{
+  display:flex;
+  align-items:center;
+  margin-bottom:4px;
+}
+.eqRow span{
+  font-size:0.7rem;
+  color:#ccc;
+  width:40%;
+}
+.eqRow input[type="range"]{
+  width:60%;
+  -webkit-appearance:none;
+  background:rgba(0,0,0,0.8);
+  height:4px;
+  border-radius:4px;
+  border:1px solid #555;
+}
+.eqRow input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#fff;
+}
+
+/* TWO MINI KEYBOARDS, SIDE BY SIDE (¼ size each) */
+#pianoKeysWrapper{
+  position:absolute;
+  bottom:10%;
+  left:50%;
+  transform:translateX(-50%);
+  width:35%;          /* half of original total width (each ~¼ original) */
+  height:6%;          /* ~¼ of original height */
+  display:flex;
+  justify-content:space-between;
+  pointer-events:auto;
+}
+
+.pianoSection{
+  width:48%;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  position:relative;
+}
+
+.whiteKey, .blackKey{
+  position:relative;
+  cursor:pointer;
+  user-select:none;
+}
+
+.whiteKey{
+  flex:1;
+  background:#fff;
+  border:1px solid #333;
+  margin:0 1px;
+  height:100%;
+  border-radius:3px;
+  z-index:1;
+}
+
+.blackKey{
+  width:60%;
+  height:60%;
+  background:#000;
+  position:absolute;
+  left:50%;
+  top:0;
+  transform:translateX(-50%);
+  z-index:2;
+  border-radius:3px;
+}
+
+.whiteKey.pressed{ background:#ddd; }
+.blackKey.pressed{ background:#444; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="uiWrapper">
+    <img id="uiImage" src="nightpiano-ui.jpeg" alt="NIGHTPIANO UI">
+    <div class="overlay">
+      <div id="recBtn" class="hit"></div>
+      <div id="loopZone" class="hit"></div>
+      <div id="status">Ready</div>
+      <div id="pedalA" class="pedal-indicator">Soft (a)</div>
+      <div id="pedalZ" class="pedal-indicator">Sustain (z)</div>
+      <div id="pedalS" class="pedal-indicator">Hall (s)</div>
+
+      <!-- Preset selector (8 options) -->
+      <select id="presetSelect">
+        <option value="piano1">Classical Piano</option>
+        <option value="cold">Cold Synth</option>
+        <option value="dist">Dist Guitar</option>
+        <option value="pad1">Ambient Pad 1</option>
+        <option value="pad2">Ambient Pad 2</option>
+        <option value="guitar">Classical Guitar</option>
+        <option value="piano2">Another Classical Piano</option>
+        <option value="gothic">Gothic Piano</option>
+      </select>
+
+      <!-- Tone controls -->
+      <div id="toneControls">
+        <div class="toneRow">
+          <span>Bass</span>
+          <input type="range" id="bassSlider" min="0" max="100" value="50">
+        </div>
+        <div class="toneRow">
+          <span>Twang</span>
+          <input type="range" id="twangSlider" min="0" max="100" value="50">
+        </div>
+      </div>
+
+      <!-- BASIC EQ -->
+      <div id="eqPanel">
+        <h4>EQ</h4>
+        <div class="eqRow">
+          <span>Low</span>
+          <input type="range" id="eqLow" min="0" max="100" value="50">
+        </div>
+        <div class="eqRow">
+          <span>Mid</span>
+          <input type="range" id="eqMid" min="0" max="100" value="50">
+        </div>
+        <div class="eqRow">
+          <span>High</span>
+          <input type="range" id="eqHigh" min="0" max="100" value="50">
+        </div>
+      </div>
+
+      <!-- User Manual button -->
+      <button id="manualBtn">User Manual</button>
+
+      <!-- User Manual panel -->
+      <div id="manualPanel">
+I am nightpain.
+hello, welcome to my mind (an aspect of it)
+Anyway, this is not just a basic toy, but one of if no the best live recording,  low latency, actual interface to create music super simply. Heres how...
+Pressing "P" Starts a recording, and pressing it again completes and downloads it automatically to your computer. 
+There is a loop pedal function to record and play back sounds. 
+Clicking "L" Once starts recording loop, another click completes it. each click thereafter either pauses or plays the loop, and to clear it entirely, you must press and hold "L" for 3 seconds.
+I reccomend utilising this for atmosphere and creating entire songs with multi layered instruments if wanted.
+The 3 traditional piano pedals are extremelly dope and stay on once cllicked so it is practically usable (until clicked off)- so that the user does not need to click and hold while playing. 
+The default and only tuning is c = 528hz ( a= 444hz), but i will add all 8 ohter solfeggio frequencies as preset tuning options with 432hz as well as an option. NO a= 440 HERE.
+Idk if im forgetting something but holy fuck this isnt all talk ive already made so many good songs in no time with this. It is so good for scoring harry potter or anything really type music.
+Your's truly, Nightpain. (Much more is in the works)
+Also featuring a custom visualiser and mroe backgrounds coming soon. maybe even a candle. idfnk
+      </div>
+
+      <!-- Two mini on-screen keyboards over close-up keyboard -->
+      <div id="pianoKeysWrapper">
+        <div class="pianoSection" id="pianoLeft"></div>
+        <div class="pianoSection" id="pianoRight"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- AUDIO ENGINE ----------
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+const ctx = new AudioContext();
+
+const master = ctx.createGain();
+master.gain.value = 0.8;
+
+const reverb = ctx.createConvolver();
+const reverbGain = ctx.createGain();
+reverbGain.gain.value = 0.3;
+
+// global tone filters so sliders affect ALL sound in real time
+const toneBass = ctx.createBiquadFilter();
+toneBass.type = "lowshelf";
+toneBass.frequency.value = 200;
+toneBass.gain.value = 0;
+
+const toneTwang = ctx.createBiquadFilter();
+toneTwang.type = "highshelf";
+toneTwang.frequency.value = 2500;
+toneTwang.gain.value = 0;
+
+// BASIC EQ filters
+const eqLow = ctx.createBiquadFilter();
+eqLow.type = "lowshelf";
+eqLow.frequency.value = 200;
+
+const eqMid = ctx.createBiquadFilter();
+eqMid.type = "peaking";
+eqMid.frequency.value = 1000;
+eqMid.Q.value = 1.0;
+
+const eqHigh = ctx.createBiquadFilter();
+eqHigh.type = "highshelf";
+eqHigh.frequency.value = 3000;
+
+// routing: master + reverb through tone filters then EQ
+master.connect(toneBass);
+reverbGain.connect(toneBass);
+toneBass.connect(toneTwang);
+toneTwang.connect(eqLow);
+eqLow.connect(eqMid);
+eqMid.connect(eqHigh);
+eqHigh.connect(ctx.destination);
+
+// dark hall impulse (synthetic)
+(function makeReverb(){
+  const len = ctx.sampleRate * 3;
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for(let c=0;c<2;c++){
+    const ch = buf.getChannelData(c);
+    for(let i=0;i<len;i++){
+      const t = i/len;
+      ch[i] = (Math.random()*2-1) * Math.pow(1-t, 2.5);
+    }
+  }
+  reverb.buffer = buf;
+})();
+
+// tuning: A = 444 Hz
+function freqFromMidi(m){
+  const a = 444;
+  return a * Math.pow(2, (m-69)/12);
+}
+
+let sustainOn = false;
+let softOn = false;
+let hallOn = false;
+
+const activeVoices = new Map(); // midi -> {gain, stopTime, released, envRelease}
+
+// global tone controls
+let bassGainDb = 0;       // -24 .. +24
+let twangIntensity = 1.0; // 0 .. 2 (extreme)
+
+// octave offset (in semitones)
+let octaveOffset = 0;
+
+// ---------- PRESETS ----------
+let currentPreset = "piano1";
+const presets = {
+
+  piano1: {
+    // classical piano harmonic structure
+    oscTypes: ["sine", "triangle", "sine"],
+
+    // darker, wooden tone
+    cutoff: 1350,
+    filterType: "lowpass",
+    q: 0.45,
+
+    // micro‑detune drift (more realistic)
+    detune: 0.00032,
+
+    // small classical room
+    reverb: 0.14,
+
+    // sharper, more percussive hammer
+    env: {
+      attack: 0.0018,     // sharper attack
+      decay: 1.25,        // short classical decay
+      sustain: 0.0,
+      release: 1.45       // natural tail
+    },
+
+    // filtered hammer noise (less twang)
+    hammerNoise: 0.045,
+
+    distortion: false
+  },   // ← THIS COMMA IS REQUIRED
+
+  cold: {
+    oscTypes: ["sawtooth","triangle","square"],
+    cutoff: 1900,
+    filterType: "bandpass",
+    q: 4.5,
+    detune: 0.0007,
+    reverb: 0.45,
+    env: { attack: 0.02, decay: 1.8, sustain: 0.7, release: 1.8 },
+    hammerNoise: 0.0,
+    distortion: false
+  },
+
+  cold: {
+    oscTypes: ["sawtooth","triangle","square"],
+    cutoff: 1900,
+    filterType: "bandpass",
+    q: 4.5,
+    detune: 0.0007,
+    reverb: 0.45,
+    env: { attack: 0.02, decay: 1.8, sustain: 0.7, release: 1.8 },
+    hammerNoise: 0.0,
+    distortion: false
+  },
+
+  cold: {
+    oscTypes: ["sawtooth","triangle","square"],
+    cutoff: 1900,
+    filterType: "bandpass",
+    q: 4.5,
+    detune: 0.0007,
+    reverb: 0.45,
+    env: { attack: 0.02, decay: 1.8, sustain: 0.7, release: 1.8 },
+    hammerNoise: 0.0,
+    distortion: false
+  },
+
+  dist: {
+    oscTypes: ["sawtooth","square","square"],
+    cutoff: 2400,
+    filterType: "bandpass",
+    q: 2.0,
+    detune: 0.0028,
+    reverb: 0.22,
+    env: { attack: 0.004, decay: 1.0, sustain: 0.22, release: 0.7 },
+    hammerNoise: 0.22,
+    distortion: true
+  },
+
+  pad1: {
+    oscTypes: ["sine","triangle","sawtooth"],
+    cutoff: 1800,
+    filterType: "lowpass",
+    q: 0.8,
+    detune: 0.0035,
+    reverb: 0.65,
+    env: { attack: 0.45, decay: 4.0, sustain: 0.75, release: 3.2 },
+    hammerNoise: 0.0,
+    distortion: false
+  },
+
+  pad2: {
+    oscTypes: ["sine","triangle","sawtooth"],
+    cutoff: 1500,
+    filterType: "lowpass",
+    q: 1.0,
+    detune: 0.0045,
+    reverb: 0.75,
+    env: { attack: 0.85, decay: 5.0, sustain: 0.85, release: 4.2 },
+    hammerNoise: 0.0,
+    distortion: false
+  },
+
+  guitar: {
+    oscTypes: ["triangle","sine","square"],
+    cutoff: 2700,
+    filterType: "bandpass",
+    q: 2.7,
+    detune: 0.0012,
+    reverb: 0.27,
+    env: { attack: 0.003, decay: 0.9, sustain: 0.14, release: 0.6 },
+    hammerNoise: 0.24,
+    distortion: false
+  },
+
+  piano2: {
+    oscTypes: ["sine","triangle","square"],
+    cutoff: 3300,
+    filterType: "lowpass",
+    q: 1.1,
+    detune: 0.0022,
+    reverb: 0.26,
+    env: { attack: 0.01, decay: 2.4, sustain: 0.0, release: 0.8 },
+    hammerNoise: 0.16,
+    distortion: false
+  },
+
+  gothic: {
+    oscTypes: ["sine","triangle","square"],
+    cutoff: 2000,
+    filterType: "lowpass",
+    q: 1.3,
+    detune: 0.0038,
+    reverb: 0.62,
+    env: {
+      attack: 0.025,
+      decay: 4.2,
+      sustain: 0.12,
+      release: 3.2
+    },
+    hammerNoise: 0.20,
+    distortion: false
+  }
+};
+function makeDistortionCurve(amount){
+  const n = 2048;
+  const curve = new Float32Array(n);
+  const k = typeof amount === "number" ? amount : 50;
+  const deg = Math.PI / 180;
+  for(let i=0;i<n;i++){
+    const x = (i * 2) / n - 1;
+    curve[i] = (3 + k) * x * 20 * deg / (Math.PI + k * Math.abs(x));
+  }
+  return curve;
+}
+
+function playNote(midi){
+  midi = midi + octaveOffset;
+  const now = ctx.currentTime;
+  const freq = freqFromMidi(midi);
+  const P = presets[currentPreset] || presets.piano1;
+
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const osc3 = ctx.createOscillator();
+
+  osc1.type = P.oscTypes[0];
+  osc2.type = P.oscTypes[1];
+  osc3.type = P.oscTypes[2];
+
+  if(currentPreset === "guitar" || currentPreset === "dist"){
+    osc1.frequency.setValueAtTime(freq * 1.01, now);
+    osc1.frequency.exponentialRampToValueAtTime(freq, now + 0.03);
+    osc2.frequency.setValueAtTime(freq * 1.01, now);
+    osc2.frequency.exponentialRampToValueAtTime(freq, now + 0.03);
+    osc3.frequency.setValueAtTime(freq * 1.01, now);
+    osc3.frequency.exponentialRampToValueAtTime(freq, now + 0.03);
+  }else{
+    osc1.frequency.value = freq * (1 + (Math.random()*P.detune - P.detune/2));
+    osc2.frequency.value = freq * (1 + (Math.random()*P.detune - P.detune/2));
+    osc3.frequency.value = freq * (1 + (Math.random()*P.detune - P.detune/2));
+  }
+
+  const osc1Gain = ctx.createGain();
+  const osc2Gain = ctx.createGain();
+  const osc3Gain = ctx.createGain();
+  osc1Gain.gain.value = 1.0;
+  osc2Gain.gain.value = 0.7;
+  osc3Gain.gain.value = 0.4;
+
+  const gain = ctx.createGain();
+  const panner = ctx.createStereoPanner();
+
+  const pan = (midi - 60) / 24;
+  panner.pan.value = Math.max(-1, Math.min(1, pan));
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = P.filterType;
+  let cutoff = P.cutoff;
+  if(softOn) cutoff *= 0.7;
+
+  const extraBright = twangIntensity * 800;
+  filter.frequency.value = cutoff + extraBright;
+  filter.Q.value = P.q;
+
+  const env = P.env;
+  const baseVol = softOn ? 0.55 : 1.0;
+  const attack = env.attack;
+  const decay = env.decay;
+  const sustain = env.sustain;
+  const release = env.release;
+
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(baseVol, now + attack);
+  gain.gain.linearRampToValueAtTime(baseVol * sustain, now + attack + decay);
+
+  osc1.connect(osc1Gain);
+  osc2.connect(osc2Gain);
+  osc3.connect(osc3Gain);
+  osc1Gain.connect(filter);
+  osc2Gain.connect(filter);
+  osc3Gain.connect(filter);
+
+  let postNode = filter;
+
+  if(P.hammerNoise > 0){
+    const noise = ctx.createBufferSource();
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<data.length;i++){
+      data[i] = (Math.random()*2-1) * Math.exp(-i / (data.length * 0.4));
+    }
+    noise.buffer = buf;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(P.hammerNoise * twangIntensity, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    noise.connect(noiseGain);
+    noiseGain.connect(filter);
+    noise.start(now);
+    noise.stop(now + 0.1);
+  }
+
+  if(P.distortion){
+    const preGain = ctx.createGain();
+    preGain.gain.value = 2.5;
+    const dist = ctx.createWaveShaper();
+    dist.curve = makeDistortionCurve(35);
+    dist.oversample = "4x";
+    postNode.connect(preGain);
+    preGain.connect(dist);
+    postNode = dist;
+  }
+
+  postNode.connect(gain);
+  gain.connect(panner);
+  panner.connect(master);
+  if(hallOn || currentPreset.startsWith("pad") || currentPreset === "gothic"){
+    panner.connect(reverb);
+  }
+
+  reverbGain.gain.value = P.reverb;
+
+  osc1.start(now);
+  osc2.start(now);
+  osc3.start(now);
+
+  const maxDur = attack + decay + release + 6.0;
+  const stopAt = now + maxDur;
+  osc1.stop(stopAt);
+  osc2.stop(stopAt);
+  osc3.stop(stopAt);
+
+  activeVoices.set(midi, {gain, stopTime: stopAt, released:false, envRelease:release});
+}
+
+function releaseVoice(midi){
+  const v = activeVoices.get(midi);
+  if(!v) return;
+  const now = ctx.currentTime;
+  v.gain.gain.cancelScheduledValues(now);
+  v.gain.gain.setTargetAtTime(0.0001, now, v.envRelease);
+}
+
+function stopNote(midi){
+  midi = midi + octaveOffset;
+  const v = activeVoices.get(midi);
+  if(!v) return;
+  if(sustainOn){
+    v.released = true;
+  }else{
+    releaseVoice(midi);
+  }
+}
+
+function sustainOffReleaseAll(){
+  const now = ctx.currentTime;
+  for(const [midi, v] of activeVoices.entries()){
+    if(v.released){
+      v.gain.gain.cancelScheduledValues(now);
+      v.gain.gain.setTargetAtTime(0.0001, now, v.envRelease);
+    }
+  }
+}
+
+// ---------- KEY MAPPING ----------
+const keyToMidi = {
+  "x": 60, "c": 62, "v": 64, "b": 65, "n": 67, "m": 69, ",": 71,
+  "e": 72, "r": 74, "t": 76, "y": 77, "u": 79, "i": 81, "o": 83
+};
+
+const blackKeyMap = {
+  "d": 61, "f": 63, "g": 66, "h": 68, "j": 70,
+  "4": 73, "5": 75, "7": 78, "8": 80, "9": 82
+};
+
+const statusEl = document.getElementById("status");
+const pedalAEl = document.getElementById("pedalA");
+const pedalZEl = document.getElementById("pedalZ");
+const pedalSEl = document.getElementById("pedalS");
+const recBtn = document.getElementById("recBtn");
+const presetSelect = document.getElementById("presetSelect");
+const manualBtn = document.getElementById("manualBtn");
+const manualPanel = document.getElementById("manualPanel");
+const bassSlider = document.getElementById("bassSlider");
+const twangSlider = document.getElementById("twangSlider");
+const eqLowSlider = document.getElementById("eqLow");
+const eqMidSlider = document.getElementById("eqMid");
+const eqHighSlider = document.getElementById("eqHigh");
+
+function setStatus(msg){
+  statusEl.textContent = msg;
+}
+
+// ---------- LOOP SYSTEM ----------
+let loopState = 0;
+let loopEvents = [];
+let loopStartTime = 0;
+let loopTimer = null;
+
+function loopKeyDown(){
+  const now = ctx.currentTime;
+  if(loopState === 0){
+    loopEvents = [];
+    loopStartTime = now;
+    loopState = 1;
+    setStatus("Loop: recording...");
+  }else if(loopState === 1){
+    loopState = 2;
+    setStatus("Loop: ready ("+loopEvents.length+" events)");
+  }else if(loopState === 2){
+    startLoopPlayback();
+  }else if(loopState === 3){
+    stopLoopPlayback();
+    loopState = 2;
+    setStatus("Loop: paused");
+  }
+}
+
+let loopHoldTimeout = null;
+function loopKeyHoldStart(){
+  loopHoldTimeout = setTimeout(()=>{
+    loopEvents = [];
+    stopLoopPlayback();
+    loopState = 0;
+    setStatus("Loop: cleared");
+  }, 3000);
+}
+function loopKeyHoldEnd(){
+  if(loopHoldTimeout){
+    clearTimeout(loopHoldTimeout);
+    loopHoldTimeout = null;
+  }
+}
+
+function startLoopPlayback(){
+  if(loopEvents.length === 0) return;
+  loopState = 3;
+  setStatus("Loop: playing");
+  const duration = loopEvents[loopEvents.length-1].time;
+  const startAt = ctx.currentTime;
+  loopEvents.forEach(ev=>{
+    const t = startAt + ev.time;
+    if(ev.type === "on"){
+      setTimeout(()=>playNote(ev.midi - octaveOffset), (t-ctx.currentTime)*1000);
+    }
+  });
+  loopTimer = setTimeout(()=>{
+    if(loopState === 3) startLoopPlayback();
+  }, duration*1000);
+}
+function stopLoopPlayback(){
+  if(loopTimer){
+    clearTimeout(loopTimer);
+    loopTimer = null;
+  }
+}
+
+// ---------- RECORDING ----------
+let mediaRecorder = null;
+let recChunks = [];
+let recording = false;
+
+async function initRecorder(){
+  if(mediaRecorder) return;
+  const dest = ctx.createMediaStreamDestination();
+  master.connect(dest);
+  reverbGain.connect(dest);
+  mediaRecorder = new MediaRecorder(dest.stream);
+  mediaRecorder.ondataavailable = e => recChunks.push(e.data);
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(recChunks, {type:"audio/webm"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "nightpiano-recording.webm";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    recChunks = [];
+    setStatus("Recording saved");
+  };
+}
+
+async function toggleRecording(){
+  await initRecorder();
+  if(!recording){
+    mediaRecorder.start();
+    recording = true;
+    recBtn.classList.add("rec-glow");
+    setStatus("Recording...");
+  }else{
+    mediaRecorder.stop();
+    recording = false;
+    recBtn.classList.remove("rec-glow");
+    setStatus("Recording stopped, downloading...");
+  }
+}
+
+// ---------- ON-SCREEN PIANO KEYS (TWO SECTIONS) ----------
+const whiteMidiLeft  = [60, 62, 64, 65, 67, 69, 71];
+const blackMidiLeft  = [61, 63, null, 66, 68, 70, null];
+
+const whiteMidiRight = [72, 74, 76, 77, 79, 81, 83];
+const blackMidiRight = [73, 75, null, 78, 80, 82, null];
+
+function buildSection(container, whiteArr, blackArr){
+  container.innerHTML = "";
+  for(let i=0;i<whiteArr.length;i++){
+    const w = document.createElement("div");
+    w.className = "whiteKey";
+    w.dataset.midiBase = whiteArr[i];
+    container.appendChild(w);
+
+    if(blackArr[i] !== null){
+      const b = document.createElement("div");
+      b.className = "blackKey";
+      b.dataset.midiBase = blackArr[i];
+      w.appendChild(b);
+    }
+  }
+}
+
+buildSection(document.getElementById("pianoLeft"),  whiteMidiLeft,  blackMidiLeft);
+buildSection(document.getElementById("pianoRight"), whiteMidiRight, blackMidiRight);
+
+// shared event listeners
+document.getElementById("pianoKeysWrapper").addEventListener("mousedown", e=>{
+  const key = e.target.closest(".whiteKey, .blackKey");
+  if(!key) return;
+  const base = parseInt(key.dataset.midiBase);
+  key.classList.add("pressed");
+  playNote(base);
+});
+
+document.getElementById("pianoKeysWrapper").addEventListener("mouseup", e=>{
+  const key = e.target.closest(".whiteKey, .blackKey");
+  if(!key) return;
+  const base = parseInt(key.dataset.midiBase);
+  key.classList.remove("pressed");
+  stopNote(base);
+});
+
+document.getElementById("pianoKeysWrapper").addEventListener("mouseleave", ()=>{
+  document.querySelectorAll(".whiteKey.pressed, .blackKey.pressed")
+    .forEach(k=>k.classList.remove("pressed"));
+});
+
+// ---------- INPUT ----------
+const pressedKeys = new Set();
+
+document.addEventListener("keydown", e=>{
+  if(e.repeat) return;
+  if(ctx.state === "suspended") ctx.resume();
+
+  const k = e.key;
+
+  if(k === "a"){
+    softOn = !softOn;
+    pedalAEl.classList.toggle("pedal-on", softOn);
+    setStatus("Soft pedal: "+(softOn?"on":"off"));
+    return;
+  }
+  if(k === "z"){
+    sustainOn = !sustainOn;
+    pedalZEl.classList.toggle("pedal-on", sustainOn);
+    setStatus("Sustain: "+(sustainOn?"on":"off"));
+    if(!sustainOn){
+      sustainOffReleaseAll();
+    }
+    return;
+  }
+  if(k === "s"){
+    hallOn = !hallOn;
+    pedalSEl.classList.toggle("pedal-on", hallOn);
+    setStatus("Hall: "+(hallOn?"on":"off"));
+    return;
+  }
+
+  if(k === "l" || k === "L"){
+    loopKeyDown();
+    loopKeyHoldStart();
+    return;
+  }
+
+  if(k === "p" || k === "P"){
+    toggleRecording();
+    return;
+  }
+
+  // octave via arrow keys
+  if(e.key === "ArrowLeft"){
+    octaveOffset = Math.max(octaveOffset - 12, -36);
+    setStatus("Octave: " + (octaveOffset/12));
+    return;
+  }
+  if(e.key === "ArrowRight"){
+    octaveOffset = Math.min(octaveOffset + 12, 36);
+    setStatus("Octave: " + (octaveOffset/12));
+    return;
+  }
+
+  let midi = null;
+  if(keyToMidi[k] !== undefined) midi = keyToMidi[k];
+  else if(blackKeyMap[k] !== undefined) midi = blackKeyMap[k];
+
+  if(midi !== null){
+    pressedKeys.add(k);
+    playNote(midi);
+    if(loopState === 1){
+      loopEvents.push({time: ctx.currentTime - loopStartTime, midi: midi + octaveOffset, type:"on"});
+    }
+  }
+});
+
+document.addEventListener("keyup", e=>{
+  const k = e.key;
+  if(k === "l" || k === "L"){
+    loopKeyHoldEnd();
+    return;
+  }
+  if(pressedKeys.has(k)){
+    pressedKeys.delete(k);
+    let midi = keyToMidi[k] ?? blackKeyMap[k];
+    if(midi !== undefined) stopNote(midi);
+  }
+});
+
+// ---------- UI HIT ZONES ----------
+recBtn.addEventListener("click", ()=>toggleRecording());
+document.getElementById("loopZone").addEventListener("mousedown", ()=>{
+  loopKeyDown();
+  loopKeyHoldStart();
+});
+document.getElementById("loopZone").addEventListener("mouseup", ()=>{
+  loopKeyHoldEnd();
+});
+
+// ---------- PRESET SELECTOR ----------
+presetSelect.addEventListener("change", e=>{
+  currentPreset = e.target.value;
+  const label = e.target.options[e.target.selectedIndex].text;
+  setStatus("Preset: " + label);
+
+  if(currentPreset === "gothic"){
+    bassSlider.value = 60;
+    twangSlider.value = 40;
+    bassSlider.dispatchEvent(new Event("input"));
+    twangSlider.dispatchEvent(new Event("input"));
+  }
+});
+
+// ---------- USER MANUAL TOGGLE ----------
+manualBtn.addEventListener("click", ()=>{
+  const visible = manualPanel.style.display === "block";
+  manualPanel.style.display = visible ? "none" : "block";
+});
+
+// ---------- TONE SLIDERS ----------
+bassSlider.addEventListener("input", e=>{
+  const v = parseFloat(e.target.value);
+  bassGainDb = ((v - 50) / 50) * 24;
+  toneBass.gain.value = bassGainDb;
+  setStatus("Bass: " + bassGainDb.toFixed(1) + " dB");
+});
+
+twangSlider.addEventListener("input", e=>{
+  const v = parseFloat(e.target.value);
+  twangIntensity = (v / 50);
+  const twangDb = (twangIntensity - 1) * 12;
+  toneTwang.gain.value = twangDb;
+  setStatus("Twang: " + twangIntensity.toFixed(2));
+});
+
+// ---------- EQ SLIDERS ----------
+eqLowSlider.addEventListener("input", e=>{
+  eqLow.gain.value = ((e.target.value - 50) / 50) * 12;
+});
+eqMidSlider.addEventListener("input", e=>{
+  eqMid.gain.value = ((e.target.value - 50) / 50) * 12;
+});
+eqHighSlider.addEventListener("input", e=>{
+  eqHigh.gain.value = ((e.target.value - 50) / 50) * 12;
+});
+</script>
+</body>
+</html>
